@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090713">
+  <title>yanXyz Mini Arcade — Cyberpunk RPS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #090713;
+      --panel: rgba(19, 16, 38, .88);
+      --cyan: #27f5ff;
+      --pink: #ff3cac;
+      --purple: #9b5cff;
+      --text: #f4f1ff;
+      --muted: #aaa4c5;
+      --line: rgba(39, 245, 255, .24);
+      --glow-cyan: 0 0 12px rgba(39,245,255,.55), 0 0 32px rgba(39,245,255,.16);
+      --glow-pink: 0 0 12px rgba(255,60,172,.55), 0 0 32px rgba(255,60,172,.16);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(113, 43, 190, .22), transparent 38%),
+        radial-gradient(ellipse at 85% 35%, rgba(0, 196, 255, .13), transparent 34%),
+        linear-gradient(145deg, #080611, #100b20 55%, #080611);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background-image: linear-gradient(rgba(39,245,255,.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(39,245,255,.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+    }
+    .scanlines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .12;
+      background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255,255,255,.08) 4px);
+    }
+    .wrap { width: min(960px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 22px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .brand { font: 800 clamp(17px, 4vw, 23px) 'Orbitron', sans-serif; letter-spacing: 1px; }
+    .brand span { color: var(--cyan); text-shadow: var(--glow-cyan); }
+    .tag {
+      border: 1px solid rgba(255,60,172,.5); color: #ff9bd2; border-radius: 4px;
+      padding: 6px 10px; font: 600 10px 'Orbitron', sans-serif; letter-spacing: 1.2px;
+      box-shadow: var(--glow-pink); white-space: nowrap;
+    }
+    .hero { text-align: center; margin: 22px 0 26px; }
+    .eyebrow { color: var(--cyan); font: 600 10px 'Orbitron', sans-serif; letter-spacing: 4px; }
+    h1 {
+      margin: 10px 0 8px; font: 800 clamp(27px, 7vw, 48px) 'Orbitron', sans-serif;
+      line-height: 1.18; text-transform: uppercase; text-shadow: 3px 3px 0 rgba(255,60,172,.45), 0 0 24px rgba(39,245,255,.25);
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 17px; }
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0; }
+    .stat, .arena, .controls, .history {
+      background: linear-gradient(145deg, rgba(24,19,47,.94), rgba(12,11,27,.94));
+      border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: inset 0 0 22px rgba(39,245,255,.035), 0 10px 35px rgba(0,0,0,.22);
+    }
+    .stat { text-align: center; padding: 13px 8px; }
+    .stat small { display: block; color: var(--muted); font: 600 9px 'Orbitron', sans-serif; letter-spacing: 1.3px; }
+    .stat strong { display: block; margin-top: 5px; color: var(--cyan); font: 700 25px 'Orbitron', sans-serif; text-shadow: var(--glow-cyan); }
+    .arena { padding: clamp(16px, 4vw, 28px); position: relative; overflow: hidden; }
+    .arena::before { content: "SYSTEM // READY"; position: absolute; top: 12px; right: 14px; color: rgba(39,245,255,.48); font: 8px 'Orbitron', sans-serif; letter-spacing: 1px; }
+    .duel { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 18px 0 20px; }
+    .fighter { text-align: center; min-width: 0; }
+    .fighter-label { color: var(--muted); font: 600 10px 'Orbitron', sans-serif; letter-spacing: 1.5px; }
+    .pick {
+      width: clamp(82px, 19vw, 132px); height: clamp(82px, 19vw, 132px); margin: 12px auto 8px;
+      display: grid; place-items: center; border: 1px solid rgba(39,245,255,.45); border-radius: 16px;
+      background: radial-gradient(circle, rgba(39,245,255,.13), rgba(18,13,37,.8) 68%);
+      box-shadow: var(--glow-cyan); font-size: clamp(38px, 9vw, 64px);
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .fighter.cpu .pick { border-color: rgba(255,60,172,.5); box-shadow: var(--glow-pink); background: radial-gradient(circle, rgba(255,60,172,.13), rgba(18,13,37,.8) 68%); }
+    .pick.pop { animation: pop .35s ease; }
+    @keyframes pop { 0% { transform: scale(.8); } 65% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    .fighter-name { font: 700 11px 'Orbitron', sans-serif; color: var(--cyan); }
+    .cpu .fighter-name { color: #ff82c5; }
+    .vs { color: var(--pink); font: 800 16px 'Orbitron', sans-serif; text-shadow: var(--glow-pink); }
+    .result {
+      min-height: 64px; display: grid; place-items: center; text-align: center; padding: 12px;
+      border-top: 1px solid rgba(155,92,255,.25); border-bottom: 1px solid rgba(155,92,255,.25);
+      color: var(--muted); font-size: 18px; font-weight: 700;
+    }
+    .result.win { color: var(--cyan); text-shadow: var(--glow-cyan); }
+    .result.lose { color: #ff79bd; text-shadow: var(--glow-pink); }
+    .result.draw { color: #d3a7ff; }
+    .controls { padding: 18px; margin-top: 14px; }
+    .section-title { color: var(--muted); text-align: center; font: 600 10px 'Orbitron', sans-serif; letter-spacing: 2px; margin: 0 0 14px; }
+    .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    button {
+      font: inherit; cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent;
+    }
+    .choice {
+      min-height: 104px; border: 1px solid rgba(39,245,255,.38); border-radius: 8px;
+      background: linear-gradient(145deg, rgba(28,24,55,.95), rgba(13,12,30,.95));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      transition: .18s ease;
+    }
+    .choice .emoji { font-size: 31px; }
+    .choice b { font: 700 10px 'Orbitron', sans-serif; letter-spacing: 1px; }
+    .choice:hover, .choice:focus-visible { transform: translateY(-3px); border-color: var(--cyan); box-shadow: var(--glow-cyan); outline: none; }
+    .choice:active { transform: scale(.96); }
+    .choice:disabled { opacity: .5; cursor: wait; }
+    .bottom-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+    .hint { color: var(--muted); font-size: 14px; }
+    .reset {
+      border: 1px solid rgba(255,60,172,.45); background: rgba(255,60,172,.08); color: #ff9bd2;
+      border-radius: 5px; padding: 8px 12px; font: 600 9px 'Orbitron', sans-serif; letter-spacing: 1px;
+    }
+    .reset:hover { box-shadow: var(--glow-pink); }
+    .history { margin-top: 14px; padding: 16px 18px; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .history-head h2 { margin: 0; font: 600 10px 'Orbitron', sans-serif; letter-spacing: 1.5px; }
+    .history-head span { color: var(--muted); font-size: 12px; }
+    #historyList { display: flex; flex-wrap: wrap; gap: 7px; min-height: 25px; }
+    .history-chip { border: 1px solid rgba(155,92,255,.35); background: rgba(155,92,255,.1); padding: 5px 8px; border-radius: 4px; font-size: 12px; color: #d7c7ff; }
+    .empty { color: #817b9b; font-size: 13px; }
+    footer { text-align: center; padding: 22px 0 4px; color: #77718e; font-size: 12px; letter-spacing: .5px; }
+    footer b { color: var(--cyan); font-family: 'Orbitron', sans-serif; font-size: 10px; }
+    @media (max-width: 480px) {
+      .wrap { width: min(100% - 20px, 960px); padding-top: 18px; }
+      header { margin-bottom: 18px; }
+      .tag { font-size: 8px; padding: 6px 7px; }
+      .hero { margin: 18px 0 20px; }
+      .hero p { font-size: 15px; }
+      .hud { gap: 7px; }
+      .stat { padding: 11px 4px; }
+      .stat small { font-size: 8px; letter-spacing: .7px; }
+      .stat strong { font-size: 21px; }
+      .arena { padding: 15px 10px; }
+      .arena::before { font-size: 7px; }
+      .choices { gap: 7px; }
+      .choice { min-height: 91px; }
+      .choice b { font-size: 8px; }
+      .hint { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <main class="wrap">
+    <header>
+      <div class="brand">yan<span>Xyz</span> ARCADE</div>
+      <div class="tag">● NEON ARENA ONLINE</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">MINI GAME // 001</div>
+      <h1>Rock Paper<br>Scissors</h1>
+      <p>Choose your move. Beat the machine. Own the arena.</p>
+    </section>
+
+    <section class="hud" aria-label="Score">
+      <div class="stat"><small>PLAYER WINS</small><strong id="wins">0</strong></div>
+      <div class="stat"><small>DRAWS</small><strong id="draws">0</strong></div>
+      <div class="stat"><small>CPU WINS</small><strong id="losses">0</strong></div>
+    </section>
+
+    <section class="arena">
+      <div class="duel">
+        <div class="fighter">
+          <div class="fighter-label">PLAYER 01</div>
+          <div class="pick pop" id="playerPick" aria-label="Your choice">❔</div>
+          <div class="fighter-name">YOU</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter cpu">
+          <div class="fighter-label">AI OPPONENT</div>
+          <div class="pick" id="cpuPick" aria-label="Computer choice">❔</div>
+          <div class="fighter-name">CYBER CPU</div>
+        </div>
+      </div>
+      <div class="result" id="result" role="status" aria-live="polite">PILIH GERAKANMU UNTUK MEMULAI!</div>
+    </section>
+
+    <section class="controls">
+      <h2 class="section-title">SELECT YOUR WEAPON</h2>
+      <div class="choices">
+        <button class="choice" data-choice="rock" aria-label="Pilih batu"><span class="emoji">✊</span><b>ROCK</b></button>
+        <button class="choice" data-choice="paper" aria-label="Pilih kertas"><span class="emoji">✋</span><b>PAPER</b></button>
+        <button class="choice" data-choice="scissors" aria-label="Pilih gunting"><span class="emoji">✌️</span><b>SCISSORS</b></button>
+      </div>
+      <div class="bottom-row">
+        <span class="hint" id="roundLabel">ROUND 01 // READY</span>
+        <button class="reset" id="resetBtn">↻ RESET SCORE</button>
+      </div>
+    </section>
+
+    <section class="history">
+      <div class="history-head"><h2>RECENT MATCHES</h2><span id="matchCount">0 MATCHES</span></div>
+      <div id="historyList"><span class="empty">Belum ada pertandingan. Mulai ronde pertama!</span></div>
+    </section>
+
+    <footer>DESIGNED & DEVELOPED BY <b>yanXyz</b> · CYBERPUNK ARCADE</footer>
+  </main>
+
+  <script>
+    (() => {
+      const moves = {
+        rock: { label: 'ROCK', emoji: '✊' },
+        paper: { label: 'PAPER', emoji: '✋' },
+        scissors: { label: 'SCISSORS', emoji: '✌️' }
+      };
+
+      const score = { wins: 0, draws: 0, losses: 0, rounds: 0 };
+      const history = [];
+      const playerPick = document.getElementById('playerPick');
+      const cpuPick = document.getElementById('cpuPick');
+      const result = document.getElementById('result');
+      const historyList = document.getElementById('historyList');
+      const buttons = [...document.querySelectorAll('.choice')];
+
+      function play(player) {
+        const options = Object.keys(moves);
+        const cpu = options[Math.floor(Math.random() * options.length)];
+        score.rounds++;
+
+        playerPick.textContent = moves[player].emoji;
+        cpuPick.textContent = moves[cpu].emoji;
+        playerPick.classList.remove('pop');
+        cpuPick.classList.remove('pop');
+        void playerPick.offsetWidth;
+        playerPick.classList.add('pop');
+        cpuPick.classList.add('pop');
+
+        let outcome;
+        if (player === cpu) {
+          outcome = 'draw';
+          score.draws++;
+          result.textContent = "SERI! KALIAN SAMA KUAT.";
+        } else if (
+          (player === 'rock' && cpu === 'scissors') ||
+          (player === 'paper' && cpu === 'rock') ||
+          (player === 'scissors' && cpu === 'paper')
+        ) {
+          outcome = 'win';
+          score.wins++;
+          result.textContent = "YOU WIN! ARENA MILIKMU.";
+        } else {
+          outcome = 'lose';
+          score.losses++;
+          result.textContent = "CPU WINS! COBA LAGI.";
+        }
+
+        result.className = `result ${outcome}`;
+        document.getElementById('wins').textContent = score.wins;
+        document.getElementById('draws').textContent = score.draws;
+        document.getElementById('losses').textContent = score.losses;
+        document.getElementById('roundLabel').textContent = `ROUND ${String(score.rounds).padStart(2, '0')} // ${outcome.toUpperCase()}`;
+
+        history.unshift({ player, cpu, outcome });
+        history.splice(8);
+        renderHistory();
+      }
+
+      function renderHistory() {
+        document.getElementById('matchCount').textContent = `${score.rounds} MATCH${score.rounds === 1 ? '' : 'ES'}`;
+        historyList.innerHTML = '';
+        if (!history.length) {
+          historyList.innerHTML = '<span class="empty">Belum ada pertandingan. Mulai ronde pertama!</span>';
+          return;
+        }
+        history.forEach((match, index) => {
+          const chip = document.createElement('span');
+          chip.className = 'history-chip';
+          const mark = match.outcome === 'win' ? '✓' : match.outcome === 'lose' ? '×' : '=';
+          chip.textContent = `#${score.rounds - index} ${moves[match.player].emoji} vs ${moves[match.cpu].emoji} ${mark}`;
+          historyList.appendChild(chip);
+        });
+      }
+
+      function reset() {
+        score.wins = score.draws = score.losses = score.rounds = 0;
+        history.length = 0;
+        document.getElementById('wins').textContent = '0';
+        document.getElementById('draws').textContent = '0';
+        document.getElementById('losses').textContent = '0';
+        document.getElementById('roundLabel').textContent = 'ROUND 01 // READY';
+        playerPick.textContent = cpuPick.textContent = '❔';
+        result.className = 'result';
+        result.textContent = 'PILIH GERAKANMU UNTUK MEMULAI!';
+        renderHistory();
+      }
+
+      buttons.forEach(button => button.addEventListener('click', () => play(button.dataset.choice)));
+      document.getElementById('resetBtn').addEventListener('click', reset);
+    })();
+  </script>
+</body>
+</html>
