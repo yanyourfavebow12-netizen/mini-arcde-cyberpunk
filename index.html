@@ -153,14 +153,14 @@
   <div class="scanlines" aria-hidden="true"></div>
   <main class="wrap">
     <header>
-      <div class="brand">yan<span>Xyz</span> ARCADE</div>
+      <div class="brand">yan<span>Xyz</span> GAMES</div>
       <div class="tag">● NEON CYBERPUNK</div>
     </header>
 
     <section class="hero">
       <div class="eyebrow">MINI GAME // V1</div>
       <h1>Rock Paper<br>Scissors</h1>
-      <p>Choose your move. Beat the machine. Own the arena.</p>
+      <p>Pilih langkahmu, Kalahkan Cyberpunk dan Kuasai Arena</p>
     </section>
 
     <section class="hud" aria-label="Score">
@@ -178,20 +178,20 @@
         </div>
         <div class="vs">VS</div>
         <div class="fighter cpu">
-          <div class="fighter-label">AI OPPONENT</div>
+          <div class="fighter-label">AI PLAYER</div>
           <div class="pick" id="cpuPick" aria-label="Computer choice">❔</div>
           <div class="fighter-name">CYBER PUNK</div>
         </div>
       </div>
-      <div class="result" id="result" role="status" aria-live="polite">PILIH GERAKANMU UNTUK MEMULAI!</div>
+      <div class="result" id="result" role="status" aria-live="polite">PILIH GERAKANMU!</div>
     </section>
 
     <section class="controls">
       <h2 class="section-title">SELECT YOUR WEAPON</h2>
       <div class="choices">
-        <button class="choice" data-choice="rock" aria-label="Pilih batu"><span class="emoji">✊</span><b>ROCK</b></button>
-        <button class="choice" data-choice="paper" aria-label="Pilih kertas"><span class="emoji">✋</span><b>PAPER</b></button>
-        <button class="choice" data-choice="scissors" aria-label="Pilih gunting"><span class="emoji">✌️</span><b>SCISSORS</b></button>
+        <button class="choice" data-choice="rock" aria-label="Pilih batu"><span class="emoji">✊</span><b>BATU</b></button>
+        <button class="choice" data-choice="paper" aria-label="Pilih kertas"><span class="emoji">✋</span><b>KERTAS</b></button>
+        <button class="choice" data-choice="scissors" aria-label="Pilih gunting"><span class="emoji">✌️</span><b>GUNTING</b></button>
       </div>
       <div class="bottom-row">
         <span class="hint" id="roundLabel">ROUND 01 // READY</span>
@@ -200,19 +200,19 @@
     </section>
 
     <section class="history">
-      <div class="history-head"><h2>RECENT MATCHES</h2><span id="matchCount">0 MATCHES</span></div>
+      <div class="history-head"><h2>MATCH BARU</h2><span id="matchCount">0 MATCHES</span></div>
       <div id="historyList"><span class="empty">Belum ada pertandingan. Mulai ronde pertama!</span></div>
     </section>
 
-    <footer>DESIGNED & DEVELOPED BY <b>yanXyz</b> · CYBERPUNK ARCADE</footer>
+    <footer>DESIGNED & DEVELOPED BY <b>yanXyz</b> · CYBERPUNK</footer>
   </main>
 
   <script>
     (() => {
       const moves = {
-        rock: { label: 'ROCK', emoji: '✊' },
-        paper: { label: 'PAPER', emoji: '✋' },
-        scissors: { label: 'SCISSORS', emoji: '✌️' }
+        rock: { label: 'BATU', emoji: '✊' },
+        paper: { label: 'KERTAS', emoji: '✋' },
+        scissors: { label: 'GUNTING', emoji: '✌️' }
       };
 
       const score = { wins: 0, draws: 0, losses: 0, rounds: 0 };
@@ -248,11 +248,11 @@
         ) {
           outcome = 'win';
           score.wins++;
-          result.textContent = "YOU WIN! ARENA MILIKMU.";
+          result.textContent = "YOU WIN! ARENA PUNYAMU.";
         } else {
           outcome = 'lose';
           score.losses++;
-          result.textContent = "CPU WINS! COBA LAGI.";
+          result.textContent = "CYBERPUNK WINS! COBA LAGI.";
         }
 
         result.className = `result ${outcome}`;
